@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:universal_peace_radio/screens/story_screen.dart';
 import 'package:universal_peace_radio/widgets/animated_lyrics.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -69,12 +70,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     top: -40,
                     child: Image.asset('assets/images/upr.png', height: 240),
                   ),
+
                   Positioned(
                     bottom: -900,
                     right: 0,
                     left: 0,
                     child: Image.asset(
-                      'assets/images/planet.jpg',
+                      'assets/images/photos/planet.jpg',
                       height: 1600,
                       width: 1000,
                     ),
@@ -90,15 +92,19 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             Center(
               child: GestureDetector(
                 onTap: () {
-                  print("Let's find the peace");
+                  player.stop();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => StoryScreen()),
+                  );
                 },
                 child: Stack(
-                  alignment: Alignment.center,
+                  alignment: .center,
                   children: [
                     // Beyaz portal arka planı
                     Container(
-                      width: 260,
-                      height: 260,
+                      width: 200,
+                      height: 200,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -113,7 +119,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     ),
                     Image.asset(
                       'assets/images/find_the_peace.png',
-                      height: 480,
+                      height: 360,
                       fit: BoxFit.contain,
                     ),
                   ],
