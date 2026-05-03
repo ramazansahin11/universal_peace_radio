@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:universal_peace_radio/core/constants.dart';
 import 'package:universal_peace_radio/data/golden_planets_data.dart';
 import 'package:universal_peace_radio/models/story.model.dart';
+import 'package:universal_peace_radio/screens/music_player_screen.dart';
 
 class StoryScreen extends StatefulWidget {
   const StoryScreen({super.key});
@@ -34,6 +36,14 @@ class _StoryScreenState extends State<StoryScreen>
   bool _showPlanetType = false;
   bool _showStoryContent = false;
   bool _showCenterImage = false;
+
+  int index = 0;
+
+  void nextPlanet() {
+    setState(() {
+      index++;
+    });
+  }
 
   List<PlanetStory> staticPlanet = [];
 
@@ -140,13 +150,13 @@ class _StoryScreenState extends State<StoryScreen>
 
     // 3. Planet starts sliding at 3.85s, finishes at 7.0s.
     // Let's wait 4.5s (total 1.75+2.0+4.5 = 8.25s). Give it more time so it starts after planet stops.
-    await Future.delayed(const Duration(milliseconds: 6000));
+    await Future.delayed(const Duration(milliseconds: 8000));
     if (mounted) {
       setState(() => _showStoryContent = true);
     }
 
     // 4. Show center image 2 seconds after story content
-    await Future.delayed(const Duration(milliseconds: 2000));
+    await Future.delayed(const Duration(milliseconds: 4000));
     if (mounted) {
       setState(() => _showCenterImage = true);
     }
@@ -154,7 +164,7 @@ class _StoryScreenState extends State<StoryScreen>
 
   Future<void> _playMusic() async {
     try {
-      await player.setSource(AssetSource(staticPlanet[0].narratorVoiceUrl));
+      await player.setSource(AssetSource(staticPlanet[index].narratorVoiceUrl));
       await player.setVolume(0.2);
 
       await player.resume();
@@ -173,9 +183,9 @@ class _StoryScreenState extends State<StoryScreen>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         image: DecorationImage(
-          image: AssetImage("assets/images/space.jpg"),
+          image: AssetImage(spaceBackground),
           fit: BoxFit.fill,
         ),
       ),
@@ -190,7 +200,7 @@ class _StoryScreenState extends State<StoryScreen>
                   left: -30,
                   top: -40,
                   child: IgnorePointer(
-                    child: Image.asset('assets/images/upr.png', height: 240),
+                    child: Image.asset(radioLogo, height: 240),
                   ),
                 ),
                 Positioned(
@@ -222,7 +232,7 @@ class _StoryScreenState extends State<StoryScreen>
                               pause: Duration(seconds: 2),
                               animatedTexts: [
                                 TypewriterAnimatedText(
-                                  "Planet Name: ${staticPlanet[0].planetName}",
+                                  "Planet Name: ${staticPlanet[index].planetName}",
                                   speed: const Duration(milliseconds: 100),
                                 ),
                               ],
@@ -249,7 +259,7 @@ class _StoryScreenState extends State<StoryScreen>
                               pause: Duration(seconds: 2),
                               animatedTexts: [
                                 TypewriterAnimatedText(
-                                  "Planet Type: ${staticPlanet[0].planetType}",
+                                  "Planet Type: ${staticPlanet[index].planetType}",
                                   speed: const Duration(milliseconds: 100),
                                 ),
                               ],
@@ -272,7 +282,7 @@ class _StoryScreenState extends State<StoryScreen>
                             child: SingleChildScrollView(
                               controller: _scrollController,
                               child: Text(
-                                staticPlanet[0].storyContent,
+                                staticPlanet[index].storyContent,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
@@ -293,7 +303,9 @@ class _StoryScreenState extends State<StoryScreen>
                 ),
                 if (_showCenterImage)
                   Positioned(
-                    left: size.width * 0.4 + 120, // Metnin bittiği yerin biraz sağından başla
+                    left:
+                        size.width * 0.4 +
+                        180, // Metnin bittiği yerin biraz sağından başla
                     right: 40,
                     top: 0,
                     bottom: 0,
@@ -328,7 +340,7 @@ class _StoryScreenState extends State<StoryScreen>
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: Image.asset(
-                            "assets/images/photos/Aethelgard's Rusting Heart.png",
+                            staticPlanet[index].warSceneUrl,
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -353,7 +365,7 @@ class _StoryScreenState extends State<StoryScreen>
                             offset: Offset(translateX, 0),
                             child: Center(
                               child: Transform.rotate(
-                                angle: -math.pi / 2,
+                                angle: -math.pi * 5 / 6,
                                 child: child,
                               ),
                             ),
@@ -362,7 +374,7 @@ class _StoryScreenState extends State<StoryScreen>
                       );
                     },
                     child: Image.asset(
-                      staticPlanet[0].planetImageUrl,
+                      staticPlanet[index].planetImageUrl,
                       height: 1600,
                       width: 1000,
                     ),
@@ -418,6 +430,47 @@ class _StoryScreenState extends State<StoryScreen>
                 ),
               ),
             ),
+            
+            // Music Player Navigate Button
+            if (_showStoryContent)
+              Positioned(
+                bottom: 40,
+                right: 40,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: 1.0),
+                  duration: const Duration(milliseconds: 1000),
+                  builder: (context, value, child) {
+                    return Opacity(opacity: value, child: child);
+                  },
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      if (isPlaying) {
+                        _stopMusic();
+                      }
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MusicPlayerScreen(
+                            planetStory: staticPlanet[index],
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.music_note),
+                    label: const Text("Müziği Başlat"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black.withValues(alpha: 0.6),
+                      foregroundColor: Colors.greenAccent,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      side: BorderSide(color: Colors.greenAccent.withValues(alpha: 0.5), width: 2),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

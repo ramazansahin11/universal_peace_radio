@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:universal_peace_radio/core/constants.dart';
 import 'package:universal_peace_radio/screens/story_screen.dart';
 import 'package:universal_peace_radio/widgets/animated_lyrics.dart';
 
@@ -38,7 +39,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Future<void> _playMusic() async {
     try {
       await player.setReleaseMode(.loop);
-      await player.setSource(AssetSource("sounds/knocking.mp3"));
+      await player.setSource(AssetSource(mainMusic));
       await player.setVolume(0.75);
       await player.resume();
       setState(() => isPlaying = true);
@@ -51,9 +52,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         image: DecorationImage(
-          image: AssetImage("assets/images/space.jpg"),
+          image: AssetImage(spaceBackground),
           fit: BoxFit.fill,
         ),
       ),
@@ -68,18 +69,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   Positioned(
                     left: -30,
                     top: -40,
-                    child: Image.asset('assets/images/upr.png', height: 240),
+                    child: Image.asset(radioLogo, height: 240),
                   ),
 
                   Positioned(
                     bottom: -900,
                     right: 0,
                     left: 0,
-                    child: Image.asset(
-                      'assets/images/photos/planet.jpg',
-                      height: 1600,
-                      width: 1000,
-                    ),
+                    child: Image.asset(earthImage, height: 1600, width: 1000),
                   ),
                 ],
               ),
@@ -118,7 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                     ),
                     Image.asset(
-                      'assets/images/find_the_peace.png',
+                      peacePortalLogo,
                       height: 360,
                       fit: BoxFit.contain,
                     ),

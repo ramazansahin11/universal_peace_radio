@@ -4,42 +4,42 @@ class PlanetStory {
   final String id;
   final String planetName;
   final String planetType;
-  final String storyContent; // Gezegenin uzun, atmosferik hikayesi
-  final String historicalContext; // 1973/Vietnam/Dylan felsefi bağı
-  final String artistName; // Sos Blyan, Lol Glyan vb.
-  final String artistPersona; // Karakterin detaylı tanımı
-  final String artistAccent; // ElevenLabs için ses tonu tarifi
+  final String storyContent;
+  final String artistName;
+  final String artistPersona; // Detailed character description
+  final String artistAccent; // Voice tune description for elevanlabs
   final String threshold; // "Heaven's Door"un o evrendeki anlamı
-  final String lyrics; // Uyarlanmış şarkı sözleri
-  final String storyScript; // Seslendirme için hazırlanan anlatı metni
-  final String imagePrompt; // Görsel üretimi için anahtar kelimeler
-  final String sunoStyle; // Müzik tarzı
+  final String lyrics; //Generated music lyrics
+  final String imagePrompt; //Key words to image generation
+  final String sunoStyle; // Music style
 
   // URL'ler (Backend/Blob Storage)
   final String planetImageUrl;
+  final String warSceneUrl;
   final String narratorVoiceUrl;
-  final String storyVoiceUrl;
   final String sunoMusicUrl;
+  final String newMusicUrl;
+  final String planetArtistImageUrl;
 
   PlanetStory({
     required this.id,
     required this.planetName,
     required this.planetType,
     required this.storyContent,
-    required this.historicalContext,
     required this.artistName,
     required this.artistPersona,
     required this.artistAccent,
     required this.threshold,
     required this.lyrics,
-    required this.storyScript,
     required this.imagePrompt,
     required this.sunoStyle,
     required this.planetImageUrl,
+    required this.warSceneUrl,
     required this.narratorVoiceUrl,
-    required this.storyVoiceUrl,
 
     required this.sunoMusicUrl,
+    required this.newMusicUrl,
+    required this.planetArtistImageUrl,
   });
 
   factory PlanetStory.fromMap(Map<String, dynamic> map) {
@@ -48,19 +48,19 @@ class PlanetStory {
       planetName: map['planet_name'] ?? '',
       planetType: map['planet_type'] ?? '',
       storyContent: map['story_content'] ?? '',
-      historicalContext: map['historical_context'] ?? '',
       artistName: map['artist_name'] ?? '',
       artistPersona: map['artist_persona'] ?? '',
       artistAccent: map['artist_accent'] ?? '',
       threshold: map['threshold'] ?? '',
       lyrics: map['lyrics'] ?? '',
-      storyScript: map['story_script'] ?? '',
       imagePrompt: map['image_prompt'] ?? '',
       sunoStyle: map['suno_style'] ?? '',
       planetImageUrl: map['planet_image_url'] ?? '',
+      warSceneUrl: map['war_scene_url'] ?? '',
       narratorVoiceUrl: map['narrator_voice_url'],
-      storyVoiceUrl: map['story_voice_url'] ?? '',
       sunoMusicUrl: map['suno_music_url'] ?? '',
+      newMusicUrl: map['new_music_url'] ?? '',
+      planetArtistImageUrl: map['planet_artist_image_url'] ?? '',
     );
   }
 
@@ -70,19 +70,19 @@ class PlanetStory {
       'planet_name': planetName,
       'planet_type': planetType,
       'story_content': storyContent,
-      'historical_context': historicalContext,
       'artist_name': artistName,
       'artist_persona': artistPersona,
       'artist_accent': artistAccent,
       'threshold': threshold,
       'lyrics': lyrics,
-      'story_script': storyScript,
       'image_prompt': imagePrompt,
       'suno_style': sunoStyle,
       'planet_image_url': planetImageUrl,
+      'war_scene_url': warSceneUrl,
       'narrator_voice_url': narratorVoiceUrl,
-      'story_voice_url': storyVoiceUrl,
       'suno_music_url': sunoMusicUrl,
+      'new_music_url': newMusicUrl,
+      'planet_artist_image_url': planetArtistImageUrl,
     };
   }
 
