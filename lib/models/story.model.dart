@@ -8,7 +8,7 @@ class PlanetStory {
   final String artistName;
   final String artistPersona; // Detailed character description
   final String artistAccent; // Voice tune description for elevanlabs
-  final String threshold; // "Heaven's Door"un o evrendeki anlamı
+  final String threshold; // The meaning of "Heaven's Door" in that universe
   final String songTitle; // Generated music title
   final String lyrics; //Generated music lyrics
   final String imagePrompt; //Key words to image generation

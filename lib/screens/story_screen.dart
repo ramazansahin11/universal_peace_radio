@@ -390,7 +390,7 @@ class _StoryScreenState extends State<StoryScreen>
                   Positioned(
                     left:
                         size.width * 0.4 +
-                        180, // Metnin bittiği yerin biraz sağından başla
+                        180, // Start slightly to the right of where the text ends
                     right: 40,
                     top: 0,
                     bottom: 0,

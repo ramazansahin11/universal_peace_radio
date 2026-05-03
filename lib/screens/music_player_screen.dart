@@ -240,14 +240,12 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                     ),
                   ),
                   const SizedBox(height: 30),
-                  // Yeni Gezegenler Keşfet Butonu
+                  // Discover New Planets Button
                   ElevatedButton.icon(
                     onPressed: () async {
                       await player.stop();
 
-                      bool isNewGenerated = false;
-
-                      // Eger su anki liste statik listeden geliyorsa, veritabanindan cekmek icin bastan baslat
+                      // If the current list is coming from the static list, restart to fetch from the database
                       if (widget.allPlanets == goldenPlanets) {
                         if (!mounted) return;
                         Navigator.pushAndRemoveUntil(
@@ -261,7 +259,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                         return;
                       }
 
-                      // Eger DB'de sirada bekleyen gezegen varsa onu al, yoksa basa (0. index) don
+                      // If there is a pending planet in the DB, get it, otherwise return to the beginning (0 index)
                       int nextIndex;
                       if (widget.currentIndex + 1 < widget.allPlanets.length) {
                         nextIndex = widget.currentIndex + 1;

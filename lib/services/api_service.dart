@@ -21,7 +21,7 @@ class ApiService {
 
   Future<PlanetStory> generatePlanet() async {
     try {
-      // Dönen response 200 veya 206 olabilir (partial content)
+      // The returned response can be 200 or 206 (partial content)
       final response = await http.post(Uri.parse('$baseUrl/generate-planet'));
       if (response.statusCode == 200 || response.statusCode == 206) {
         return PlanetStory.fromJson(response.body);
