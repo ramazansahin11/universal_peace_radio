@@ -7,9 +7,19 @@ import 'package:universal_peace_radio/core/constants.dart';
 import 'package:universal_peace_radio/data/golden_planets_data.dart';
 import 'package:universal_peace_radio/models/story.model.dart';
 import 'package:universal_peace_radio/screens/music_player_screen.dart';
+import 'package:universal_peace_radio/services/api_service.dart';
 
 class StoryScreen extends StatefulWidget {
-  const StoryScreen({super.key});
+  final bool fetchFromBackend;
+  final List<PlanetStory>? initialPlanets;
+  final int initialIndex;
+
+  const StoryScreen({
+    super.key,
+    this.fetchFromBackend = false,
+    this.initialPlanets,
+    this.initialIndex = 0,
+  });
 
   @override
   State<StoryScreen> createState() => _StoryScreenState();
@@ -37,7 +47,8 @@ class _StoryScreenState extends State<StoryScreen>
   bool _showStoryContent = false;
   bool _showCenterImage = false;
 
-  int index = 0;
+  bool isLoading = true;
+  late int index;
 
   void nextPlanet() {
     setState(() {
@@ -50,9 +61,17 @@ class _StoryScreenState extends State<StoryScreen>
   @override
   void initState() {
     super.initState();
-    staticPlanet = goldenPlanets;
     player = AudioPlayer();
     _scrollController = ScrollController();
+    index = widget.initialIndex;
+
+    if (widget.fetchFromBackend) {
+      _fetchData();
+    } else {
+      staticPlanet = goldenPlanets;
+      isLoading = false;
+      _startSequence();
+    }
 
     player.onDurationChanged.listen((duration) {
       if (mounted) setState(() => _totalDuration = duration);
@@ -69,8 +88,6 @@ class _StoryScreenState extends State<StoryScreen>
         _scrollController.jumpTo(progress * maxScroll);
       }
     });
-
-    _startSequence();
 
     _controller = AnimationController(
       vsync: this,
@@ -139,6 +156,49 @@ class _StoryScreenState extends State<StoryScreen>
     super.dispose();
   }
 
+  Future<void> _fetchData() async {
+    if (widget.initialPlanets != null && widget.initialPlanets!.isNotEmpty) {
+      if (mounted) {
+        setState(() {
+          staticPlanet = widget.initialPlanets!;
+          isLoading = false;
+        });
+        _startSequence();
+      }
+      return;
+    }
+
+    try {
+      final planets = await ApiService().getPlanets();
+      if (planets.isNotEmpty) {
+        if (mounted) {
+          setState(() {
+            staticPlanet = planets;
+            isLoading = false;
+          });
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            staticPlanet = goldenPlanets;
+            isLoading = false;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          staticPlanet = goldenPlanets;
+          isLoading = false;
+        });
+      }
+    }
+
+    if (mounted) {
+      _startSequence();
+    }
+  }
+
   Future<void> _startSequence() async {
     // 1. Planet starts fading in at 0s. Let's wait 1.75s for it to appear.
     await Future.delayed(const Duration(milliseconds: 1750));
@@ -164,13 +224,15 @@ class _StoryScreenState extends State<StoryScreen>
 
   Future<void> _playMusic() async {
     try {
-      await player.setSource(AssetSource(staticPlanet[index].narratorVoiceUrl));
+      final url = staticPlanet[index].narratorVoiceUrl;
+      final source = url.startsWith('http') ? UrlSource(url) : AssetSource(url);
+      await player.setSource(source);
       await player.setVolume(0.2);
 
       await player.resume();
       setState(() => isPlaying = true);
     } catch (e) {
-      print("Otomatik oynatma tarayıcı tarafından engellendi: $e");
+      print("Autoplay was blocked by the browser: $e");
     }
   }
 
@@ -181,6 +243,29 @@ class _StoryScreenState extends State<StoryScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: const [
+              CircularProgressIndicator(color: Colors.greenAccent),
+              SizedBox(height: 20),
+              Text(
+                "Searching cosmic frequencies...",
+                style: TextStyle(
+                  color: Colors.greenAccent,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final size = MediaQuery.of(context).size;
     return Container(
       decoration: BoxDecoration(
@@ -339,10 +424,19 @@ class _StoryScreenState extends State<StoryScreen>
                             ],
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: Image.asset(
-                            staticPlanet[index].warSceneUrl,
-                            fit: BoxFit.cover,
-                          ),
+                          child: staticPlanet[index].warSceneUrl.isNotEmpty
+                              ? (staticPlanet[index].warSceneUrl.startsWith(
+                                      'http',
+                                    )
+                                    ? Image.network(
+                                        staticPlanet[index].warSceneUrl,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Image.asset(
+                                        staticPlanet[index].warSceneUrl,
+                                        fit: BoxFit.cover,
+                                      ))
+                              : const SizedBox.shrink(),
                         ),
                       ),
                     ),
@@ -373,64 +467,73 @@ class _StoryScreenState extends State<StoryScreen>
                         ),
                       );
                     },
-                    child: Image.asset(
-                      staticPlanet[index].planetImageUrl,
-                      height: 1600,
-                      width: 1000,
-                    ),
+                    child: staticPlanet[index].planetImageUrl.isNotEmpty
+                        ? (staticPlanet[index].planetImageUrl.startsWith('http')
+                              ? Image.network(
+                                  staticPlanet[index].planetImageUrl,
+                                  height: 1600,
+                                  width: 1000,
+                                )
+                              : Image.asset(
+                                  staticPlanet[index].planetImageUrl,
+                                  height: 1600,
+                                  width: 1000,
+                                ))
+                        : const SizedBox(height: 1600, width: 1000),
                   ),
                 ),
               ],
             ),
 
             // if the music don't start automatically, play it with this button
-            Positioned(
-              right: 30,
-              top: 40,
-              child: AnimatedBuilder(
-                animation: _controller.drive(
-                  CurveTween(curve: Curves.easeInOut),
-                ),
-                builder: (context, child) {
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (!isPlaying) ...[
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withAlpha(
-                              ((0.5 - _controller.value / 2) * 255).toInt(),
+            if (staticPlanet[index].narratorVoiceUrl.isNotEmpty)
+              Positioned(
+                right: 30,
+                top: 40,
+                child: AnimatedBuilder(
+                  animation: _controller.drive(
+                    CurveTween(curve: Curves.easeInOut),
+                  ),
+                  builder: (context, child) {
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (!isPlaying) ...[
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withAlpha(
+                                ((0.5 - _controller.value / 2) * 255).toInt(),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                      if (isPlaying) ...[
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: .5),
+                        ],
+                        if (isPlaying) ...[
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: .5),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
 
-                      child!,
-                    ],
-                  );
-                },
-                child: IconButton(
-                  onPressed: isPlaying ? _stopMusic : _playMusic,
-                  icon: isPlaying
-                      ? Icon(Icons.pause, color: Colors.white, size: 30)
-                      : Icon(Icons.play_arrow, color: Colors.white, size: 30),
+                        child!,
+                      ],
+                    );
+                  },
+                  child: IconButton(
+                    onPressed: isPlaying ? _stopMusic : _playMusic,
+                    icon: isPlaying
+                        ? Icon(Icons.pause, color: Colors.white, size: 30)
+                        : Icon(Icons.play_arrow, color: Colors.white, size: 30),
+                  ),
                 ),
               ),
-            ),
-            
+
             // Music Player Navigate Button
             if (_showStoryContent)
               Positioned(
@@ -452,18 +555,29 @@ class _StoryScreenState extends State<StoryScreen>
                         MaterialPageRoute(
                           builder: (context) => MusicPlayerScreen(
                             planetStory: staticPlanet[index],
+                            allPlanets: staticPlanet,
+                            currentIndex: index,
                           ),
                         ),
                       );
                     },
                     icon: const Icon(Icons.music_note),
-                    label: const Text("Müziği Başlat"),
+                    label: const Text("Start Music"),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black.withValues(alpha: 0.6),
                       foregroundColor: Colors.greenAccent,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      side: BorderSide(color: Colors.greenAccent.withValues(alpha: 0.5), width: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      side: BorderSide(
+                        color: Colors.greenAccent.withValues(alpha: 0.5),
+                        width: 2,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                       ),

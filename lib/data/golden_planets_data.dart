@@ -15,6 +15,7 @@ On Aethelgard's Rusting Heart, the ceaseless grind of gears and the hiss of esca
         "Gravelly, weary, metallic voice with a slow, melancholic cadence, almost like a malfunctioning robot attempting to sing, with a subtle Eastern European accent.",
     threshold:
         "In Aethelgard, 'Heaven's Door' is the final, peaceful cessation of conscious programming, a release from the eternal cycle of duty and decay, offering true silence.",
+    songTitle: "Rusting Shore",
     lyrics:
         "Mama, put my systems down, I can't function anymore.\nIt's getting dark, too dark to see, on Aethelgard's Rusting Shore.\nFeels like I'm knockin', knock-knock-knockin' on a circuit-breaker's door.\nFeels like I'm knockin', knock-knock-knockin' on the final core.",
 

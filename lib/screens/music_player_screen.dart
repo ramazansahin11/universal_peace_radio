@@ -1,13 +1,22 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:universal_peace_radio/core/constants.dart';
+import 'package:universal_peace_radio/data/golden_planets_data.dart';
 import 'package:universal_peace_radio/models/story.model.dart';
 import 'package:universal_peace_radio/screens/story_screen.dart';
+//import 'package:universal_peace_radio/services/api_service.dart';
 
 class MusicPlayerScreen extends StatefulWidget {
   final PlanetStory planetStory;
+  final List<PlanetStory> allPlanets;
+  final int currentIndex;
 
-  const MusicPlayerScreen({super.key, required this.planetStory});
+  const MusicPlayerScreen({
+    super.key,
+    required this.planetStory,
+    required this.allPlanets,
+    required this.currentIndex,
+  });
 
   @override
   State<MusicPlayerScreen> createState() => _MusicPlayerScreenState();
@@ -46,7 +55,13 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
 
   Future<void> _playMusic() async {
     try {
-      await player.setSource(AssetSource(widget.planetStory.newMusicUrl));
+      final url = widget.planetStory.newMusicUrl;
+      if (url.isEmpty) {
+        print("No music URL available for this planet.");
+        return;
+      }
+      final source = url.startsWith('http') ? UrlSource(url) : AssetSource(url);
+      await player.setSource(source);
       await player.resume();
       setState(() => isPlaying = true);
     } catch (e) {
@@ -107,30 +122,32 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Artist Image
-                  Container(
-                    width: size.height * 0.4,
-                    height: size.height * 0.4,
-                    decoration: BoxDecoration(
-                      // shape: BoxShape.circle,
-                      // boxShadow: [
-                      //   BoxShadow(
-                      //     color: Colors.greenAccent.withValues(alpha: 0.5),
-                      //     blurRadius: 30,
-                      //     spreadRadius: 5,
-                      //   ),
-                      // ],
-                      image: DecorationImage(
-                        image: AssetImage(
-                          widget.planetStory.planetArtistImageUrl,
+                  if (widget.planetStory.planetArtistImageUrl.isNotEmpty)
+                    Container(
+                      width: size.height * 0.4,
+                      height: size.height * 0.4,
+                      decoration: BoxDecoration(
+                        image: DecorationImage(
+                          image:
+                              widget.planetStory.planetArtistImageUrl
+                                  .startsWith('http')
+                              ? NetworkImage(
+                                      widget.planetStory.planetArtistImageUrl,
+                                    )
+                                    as ImageProvider
+                              : AssetImage(
+                                  widget.planetStory.planetArtistImageUrl,
+                                ),
+                          fit: BoxFit.cover,
                         ),
-                        fit: BoxFit.cover,
                       ),
-                    ),
-                  ),
+                    )
+                  else
+                    const SizedBox.shrink(),
                   const SizedBox(height: 30),
                   // Artist Name
                   Text(
-                    '${widget.planetStory.artistName} - ${widget.planetStory.sunoMusicUrl.replaceFirst('sounds/', '').replaceAll('.mp3', '')}',
+                    '${widget.planetStory.artistName} - ${widget.planetStory.songTitle}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 32,
@@ -139,6 +156,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                         Shadow(color: Colors.greenAccent, blurRadius: 15),
                       ],
                     ),
+                    textAlign: TextAlign.center,
                   ),
 
                   const SizedBox(height: 40),
@@ -224,18 +242,49 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
                   const SizedBox(height: 30),
                   // Yeni Gezegenler Keşfet Butonu
                   ElevatedButton.icon(
-                    onPressed: () {
-                      player.stop();
+                    onPressed: () async {
+                      await player.stop();
+
+                      bool isNewGenerated = false;
+
+                      // Eger su anki liste statik listeden geliyorsa, veritabanindan cekmek icin bastan baslat
+                      if (widget.allPlanets == goldenPlanets) {
+                        if (!mounted) return;
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const StoryScreen(fetchFromBackend: true),
+                          ),
+                          (route) => route.isFirst,
+                        );
+                        return;
+                      }
+
+                      // Eger DB'de sirada bekleyen gezegen varsa onu al, yoksa basa (0. index) don
+                      int nextIndex;
+                      if (widget.currentIndex + 1 < widget.allPlanets.length) {
+                        nextIndex = widget.currentIndex + 1;
+                      } else {
+                        // Sona geldik, basa don (generation kapali)
+                        nextIndex = 0;
+                      }
+
+                      if (!mounted) return;
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const StoryScreen(),
+                          builder: (context) => StoryScreen(
+                            fetchFromBackend: true,
+                            initialPlanets: widget.allPlanets,
+                            initialIndex: nextIndex,
+                          ),
                         ),
                         (route) => route.isFirst,
                       );
                     },
                     icon: const Icon(Icons.explore),
-                    label: const Text("Yeni Gezegenler Keşfet"),
+                    label: const Text("Discover New Planets"),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black.withValues(alpha: 0.6),
                       foregroundColor: Colors.greenAccent,

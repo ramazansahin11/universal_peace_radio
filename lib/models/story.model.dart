@@ -9,6 +9,7 @@ class PlanetStory {
   final String artistPersona; // Detailed character description
   final String artistAccent; // Voice tune description for elevanlabs
   final String threshold; // "Heaven's Door"un o evrendeki anlamı
+  final String songTitle; // Generated music title
   final String lyrics; //Generated music lyrics
   final String imagePrompt; //Key words to image generation
   final String sunoStyle; // Music style
@@ -30,6 +31,7 @@ class PlanetStory {
     required this.artistPersona,
     required this.artistAccent,
     required this.threshold,
+    required this.songTitle,
     required this.lyrics,
     required this.imagePrompt,
     required this.sunoStyle,
@@ -52,12 +54,13 @@ class PlanetStory {
       artistPersona: map['artist_persona'] ?? '',
       artistAccent: map['artist_accent'] ?? '',
       threshold: map['threshold'] ?? '',
+      songTitle: map['song_title'] ?? 'Cosmic Resonance', // Fallback for old data
       lyrics: map['lyrics'] ?? '',
       imagePrompt: map['image_prompt'] ?? '',
       sunoStyle: map['suno_style'] ?? '',
       planetImageUrl: map['planet_image_url'] ?? '',
       warSceneUrl: map['war_scene_url'] ?? '',
-      narratorVoiceUrl: map['narrator_voice_url'],
+      narratorVoiceUrl: map['narrator_voice_url'] ?? '',
       sunoMusicUrl: map['suno_music_url'] ?? '',
       newMusicUrl: map['new_music_url'] ?? '',
       planetArtistImageUrl: map['planet_artist_image_url'] ?? '',
@@ -74,6 +77,7 @@ class PlanetStory {
       'artist_persona': artistPersona,
       'artist_accent': artistAccent,
       'threshold': threshold,
+      'song_title': songTitle,
       'lyrics': lyrics,
       'image_prompt': imagePrompt,
       'suno_style': sunoStyle,
@@ -86,7 +90,6 @@ class PlanetStory {
     };
   }
 
-  // JSON serileştirme/deserileştirme yardımcıları (gerekirse)
   factory PlanetStory.fromJson(String source) =>
       PlanetStory.fromMap(json.decode(source) as Map<String, dynamic>);
 

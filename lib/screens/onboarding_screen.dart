@@ -21,7 +21,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   void initState() {
     super.initState();
     player = AudioPlayer();
-    // Sayfa açıldığında çalmayı dener, ancak tarayıcı büyük ihtimalle engelleyecektir.
+
     _playMusic();
     _controller = AnimationController(
       vsync: this,
@@ -45,7 +45,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       setState(() => isPlaying = true);
       print(isPlaying);
     } catch (e) {
-      print("Otomatik oynatma tarayıcı tarafından engellendi: $e");
+      print(e);
     }
   }
 
